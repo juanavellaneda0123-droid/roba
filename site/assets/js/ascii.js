@@ -21,7 +21,7 @@
   'use strict';
   if (!win || !doc || win.RobaASCII) return;
 
-  var INK = '#141414', RED = '#b5343a', GROUND = '#EFF0EE';
+  var INK = '#141414', RED = '#6A2FD4', GROUND = '#EFF0EE';
   var RAMP = ' .,:;-=+*cox?%#&8@';                 // light to dense: '@' is the densest
   var NOISE = '@#%&$*+=/\\<>[]{}?!0123456789';
   var UPPER_POOL = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789@#%&*+=<>/?', LOWER_POOL = 'abcdefghijklmnopqrstuvwxyz0123456789#*+=<>/?';
@@ -211,7 +211,8 @@
     if (!m) return null;
     var self = this;
     this.el = el; this.media = m; this.kind = 'image';
-    this.color = el.getAttribute('data-ascii-color') === 'red' ? RED : INK;
+    var accent = cssVar(el, '--ra-red', RED), ink = cssVar(el, '--ra-ink', INK);
+    this.color = el.getAttribute('data-ascii-color') === 'red' ? accent : ink;
     this.cell = clamp(num(el, 'data-ascii-density', 10), 4, 48);
     this.dur = clamp(num(el, 'data-ascii-duration', 1000), 300, 3000);
     this.manual = el.getAttribute('data-ascii-trigger') === 'manual';
@@ -515,8 +516,9 @@
     o = o || {};
     this.el = el; this.kind = 'field'; this.o = o;
     this.cell = clamp(num(el, 'data-ascii-density', o.cell || 14), 6, 48);
-    this.color = (o.color || el.getAttribute('data-ascii-color')) === 'red' ? RED : INK;
-    this.accent = this.color === RED ? INK : RED;
+    var accent = cssVar(el, '--ra-red', RED), ink = cssVar(el, '--ra-ink', INK);
+    this.color = (o.color || el.getAttribute('data-ascii-color')) === 'red' ? accent : ink;
+    this.accent = this.color === accent ? ink : accent;
     this.mode = (el.getAttribute('data-ascii-mode') || o.mode) === 'ripple' ? 'ripple' : 'repel';
     this.fps = o.fps || 30; this.last = 0; this.running = false;
     this.px = this.py = -1e4; this.pres = 0; this.ripples = []; this.lastSpawn = { x: -1e4, y: -1e4, t: 0 }; this.seenDown = 0;

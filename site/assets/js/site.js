@@ -206,13 +206,13 @@
   }
 
   /* ---------- the side index of dots: shows while the featured work is on screen ---------- */
-  var idx = $('.dots-idx'), feat = $('#work'), projs = $$('.proj');
+  var idx = $('.dots-idx'), feat = $('#work');
   function dots() {
     if (!idx || !feat) return;
     var r = feat.getBoundingClientRect(), vh = w.innerHeight;
     idx.classList.toggle('is-on', r.top < vh * .5 && r.bottom > vh * .5);
     var on = null;
-    projs.forEach(function (p) { var b = p.getBoundingClientRect(); if (b.top < vh * .55) on = p.id; });
+    $$('.proj').forEach(function (p) { var b = p.getBoundingClientRect(); if (b.top < vh * .55) on = p.id; });
     $$('a', idx).forEach(function (a) { a.setAttribute('aria-current', a.getAttribute('href') === '#' + on ? 'true' : 'false'); });
   }
 
@@ -286,17 +286,18 @@
       var c = $('[data-shown]'); if (c) c.textContent = shown;
       onScroll();
     }
-    $$('[data-filter]').forEach(function (b) {
-      b.addEventListener('click', function () {
-        var k = b.getAttribute('data-filter'), v = b.getAttribute('data-value');
-        if (k === 'reset') { state.cur = 'all'; state.tag = 'all'; }
-        else state[k] = v;
-        $$('[data-filter]').forEach(function (x) {
-          var xk = x.getAttribute('data-filter'); if (xk === 'reset') return;
-          x.setAttribute('aria-pressed', String(state[xk] === x.getAttribute('data-value')));
-        });
-        apply();
+    var filtersBox = $('.filters');
+    if (filtersBox) filtersBox.addEventListener('click', function (e) {
+      var b = e.target.closest ? e.target.closest('[data-filter]') : null;
+      if (!b) return;
+      var k = b.getAttribute('data-filter'), v = b.getAttribute('data-value');
+      if (k === 'reset') { state.cur = 'all'; state.tag = 'all'; }
+      else state[k] = v;
+      $$('[data-filter]').forEach(function (x) {
+        var xk = x.getAttribute('data-filter'); if (xk === 'reset') return;
+        x.setAttribute('aria-pressed', String(state[xk] === x.getAttribute('data-value')));
       });
+      apply();
     });
     $$('[data-view]').forEach(function (b) {
       b.addEventListener('click', function () {
@@ -307,12 +308,13 @@
     });
 
     /* project overlay at work.html#<slug> */
-    var ov = $('#project'), P = R.PROJECTS || [], closeOv = null, opening = false;
-    function find(slug) { for (var i = 0; i < P.length; i++) if (P[i].slug === slug) return i; return -1; }
+    var ov = $('#project'), closeOv = null;
+    function projects() { return R.PROJECTS || []; }
+    function find(slug) { var P = projects(); for (var i = 0; i < P.length; i++) if (P[i].slug === slug) return i; return -1; }
     function render(i) {
-      var p = P[i], n = P[(i + 1) % P.length], E = R.esc;
+      var P = projects(), p = P[i], n = P[(i + 1) % P.length], E = R.esc;
       $('.ov__body', ov).innerHTML =
-        '<div class="ov__cover"><div class="pc__img" data-ascii="image"><img src="assets/img/work/' + p.slug + '/cover.jpg" alt="' + E(p.alt.cover) + '" width="2400" height="1350"></div>' +
+        '<div class="ov__cover"><div class="pc__img" data-ascii="image"><img src="' + R.imgSrc(p, 'cover') + '" alt="' + E(p.alt.cover) + '" width="2400" height="1350"></div>' +
           '<button class="play" type="button" data-reel data-cursor="Play"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M1 0l11 6-11 6z" fill="currentColor"/></svg>Ver video</button></div>' +
         '<div class="ov__head"><p class="meta muted">' + E(p.code) + ' · ' + p.year + '</p>' +
           '<h2 class="ov__title" id="project-title" tabindex="-1">' + E(p.title) + '</h2>' +
@@ -340,6 +342,85 @@
       $$('[data-close]', ov).forEach(function (b) { b.addEventListener('click', function () { if (closeOv) { var c = closeOv; closeOv = null; c(); } }); });
       if (location.hash) openFromHash();
     }
+
+    /* live Sanity data: repaint the list, filters and overlay */
+    function rebuildFilters(P) {
+      var box = $('.filters'); if (!box) return;
+      var years = [], tags = [];
+      P.forEach(function (p) {
+        if (years.indexOf(String(p.year)) < 0) years.push(String(p.year));
+        if (tags.indexOf(p.tag) < 0) tags.push(p.tag);
+      });
+      years.sort(function (a, b) { return b - a; });
+      function count(fn) { return P.filter(fn).length; }
+      function btn(kind, value, label) {
+        return '<li><button class="fbtn" type="button" data-filter="' + kind + '" data-value="' + value + '" aria-pressed="' + (value === 'all') + '">' + label + '</button></li>';
+      }
+      var reset = $('[data-filter="reset"]', box); if (reset) reset.textContent = 'Todos los casos (' + P.length + ')';
+      var curUl = $('[data-filter="cur"]', box), tagUl = $('[data-filter="tag"]', box);
+      if (curUl) curUl.parentNode.innerHTML = btn('cur', 'all', 'Todos (' + P.length + ')') + years.map(function (y) { return btn('cur', y, y + ' (' + count(function (p) { return String(p.year) === y; }) + ')'); }).join('');
+      if (tagUl) tagUl.parentNode.innerHTML = btn('tag', 'all', 'Todos (' + P.length + ')') + tags.map(function (t) { return btn('tag', t, t + ' (' + count(function (p) { return p.tag === t; }) + ')'); }).join('');
+      var sup = $('.work-h sup'); if (sup) sup.setAttribute('aria-label', 'Mostrando ' + P.length + ' casos');
+    }
+    function wrowHTML(p, i, total) {
+      var E = R.esc, sq = ['01', '02', '03', '04'];
+      return '<article class="wrow" data-year="' + p.year + '" data-tag="' + E(p.tag) + '">' +
+        '<div class="row"><h2 class="row__title"><a href="#' + p.slug + '" data-cursor="Ver">' + E(p.title) + '</a></h2>' +
+        '<span class="row__year">' + p.year + '</span><span class="row__client">' + E(p.client) + ' · ' + E(p.tag) + '</span>' +
+        '<span class="row__n">(N°' + (i + 1) + ' / ' + total + ')</span></div>' +
+        '<div class="strip">' + sq.map(function (n, k) {
+          return '<a href="#' + p.slug + '" data-cursor="Ver"><div class="sq" data-ascii="image"' + (k === 1 ? ' data-ascii-color="red"' : '') + '>' +
+            '<img src="' + R.imgSrc(p, n) + '" alt="' + E(p.alt[n]) + '" width="1200" height="1200" decoding="async"></div></a>';
+        }).join('') + '</div>' +
+        '<div class="wrow__see"><a class="arrow-link" href="#' + p.slug + '" data-cursor="Ver"><span class="u">Ver caso</span><svg viewBox="0 0 18 12" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M0 6h16M11 1l5 5-5 5"/></svg></a></div>' +
+        '</article>';
+    }
+    w.addEventListener('roba:projects', function (e) {
+      var P = (e.detail && e.detail.projects) || [];
+      if (!P.length) return;
+      list.innerHTML = P.map(function (p, i) { return wrowHTML(p, i, P.length); }).join('');
+      rows = $$('.wrow', list);
+      state.cur = 'all'; state.tag = 'all';
+      rebuildFilters(P);
+      apply();
+      if (w.RobaASCII && w.RobaASCII.init) w.RobaASCII.init(list);
+      if (location.hash) openFromHash();
+    });
+  }
+
+  /* ======================================================================== home page: live projects */
+  var featSec = $('#work');
+  if (featSec && !$('.work-list')) {
+    function renderHome(P) {
+      var all = P.filter(function (p) { return p.featured !== false; });
+      if (!all.length) return;
+      var E = R.esc, h2 = $('#feat-h');
+      if (h2) h2.textContent = '02 / Trabajos recientes (' + all.length + ')';
+      $$('.proj', featSec).forEach(function (n) { n.parentNode.removeChild(n); });
+      var html = all.map(function (p, i) {
+        return '<article class="proj" id="proj-' + p.slug + '">' +
+          '<div class="row"><h3 class="row__title"><a href="work.html#' + p.slug + '" data-wipe="Trabajo" data-cursor="Ver">' + E(p.title) + '</a></h3>' +
+          '<span class="row__year">' + p.year + '</span><span class="row__client">' + E(p.client) + '</span>' +
+          '<span class="row__n">(N°' + (i + 1) + ' / ' + all.length + ')</span></div>' +
+          '<div class="stage-wrap"><div class="stage" data-cursor="Ver">' + R.collageHTML(p, i) + '</div>' +
+          '<div class="stage__copy"><p>' + E(p.lede) + '</p><p class="svc-list">' + p.deliverables.map(E).join(' + ') + '</p></div>' +
+          '<div class="stage__see"><a class="arrow-link" href="work.html#' + p.slug + '" data-wipe="Trabajo" data-cursor="Ver"><span class="u">Ver caso</span><svg viewBox="0 0 18 12" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M0 6h16M11 1l5 5-5 5"/></svg></a></div></div>' +
+          '</article>';
+      }).join('');
+      var ctaWrap = null, kids = featSec.children;
+      for (var k = kids.length - 1; k >= 0; k--) { if ($('.btn', kids[k])) { ctaWrap = kids[k]; break; } }
+      if (ctaWrap) ctaWrap.insertAdjacentHTML('beforebegin', html); else featSec.insertAdjacentHTML('beforeend', html);
+      $$('.btn', featSec).forEach(function (b) { if (/Ver (los|\d+) casos|Ver el portafolio/.test(b.textContent)) b.textContent = 'Ver los ' + all.length + ' casos →'; });
+      var idxList = $('.dots-idx');
+      if (idxList) idxList.innerHTML = all.map(function (p, i) { return '<li><a href="#proj-' + p.slug + '" aria-current="' + (i === 0) + '"><span>' + E(p.code || ('0' + (i + 1))) + '</span></a></li>'; }).join('');
+      var ftLink = $('.ftr__cols a[href="work.html"]'); if (ftLink) ftLink.textContent = 'Trabajo (' + P.length + ')';
+      if (w.RobaASCII && w.RobaASCII.init) w.RobaASCII.init(featSec);
+      onScroll();
+    }
+    w.addEventListener('roba:projects', function (e) {
+      var P = (e.detail && e.detail.projects) || [];
+      if (P.length) renderHome(P);
+    });
   }
 
   /* ======================================================================== contact form */
@@ -363,7 +444,7 @@
     ['name', 'email', 'message'].forEach(function (k) { var f = form.elements[k]; f.addEventListener('input', function () { if (f.getAttribute('aria-invalid') === 'true') check(true); }); });
     form.addEventListener('submit', function (e) {
       e.preventDefault();
-      if (!check(false)) { if (status) status.textContent = 'Falta completar los campos marcados en rojo.'; return; }
+      if (!check(false)) { if (status) status.textContent = 'Falta completar los campos marcados.'; return; }
       var btn = $('.send', form); btn.classList.add('is-sending'); btn.disabled = true;
       var data = new FormData(form);
       var done = function () {

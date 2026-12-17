@@ -5,7 +5,7 @@
    and motion.css, so these rules win where the YARD layout departs from the kit (see the report). */
 
 :root {
-  --bg: #EFF0EE; --ink: #141414; --muted: #646564; --grey: #8A8B87; --red: #b5343a; --paper: #FFFFFF;
+  --bg: #EFF0EE; --ink: #141414; --muted: #646564; --grey: #8A8B87; --red: #6A2FD4; --ra-red: var(--red); --paper: #FFFFFF;
   --line: color-mix(in oklab, var(--ink) 100%, transparent);
   --mono: "Geist Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
   --sans: "Host Grotesk", system-ui, sans-serif;
@@ -32,7 +32,7 @@ body {
 .meta { font-size: var(--t-meta); line-height: 1.25; text-transform: uppercase; letter-spacing: 0; }
 .muted { color: var(--muted); }
 .red { color: var(--red); }
-.at-red .at, .wm .at { fill: var(--red); }
+.at-red .at, .wm .at, .bar__mark .at { fill: var(--red); }
 
 /* The kit's section box is one or two screens; the YARD layout lets each scene take its own height. */
 main > :is(section, .section):not(.hero, .reel) { height: auto; min-height: 0; }

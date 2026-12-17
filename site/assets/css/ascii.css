@@ -3,7 +3,7 @@
 :root {
   --ra-ground: #EFF0EE;      /* the colour behind image glyphs; set it on a section with another ground */
   --ra-ink: #141414;
-  --ra-red: #b5343a;
+  --ra-red: #6A2FD4;
   /* --ra-mono: the glyph face. Falls back to --font-mono, then a system monospace stack. */
 }
 

@@ -6,9 +6,15 @@
    - PLACE: base configurada en Bogotá · Remoto (hora de Colombia).
    - EMAIL y WHATSAPP: marcadores con data-assumed en las páginas.
    - FORM_ENDPOINT: vacío = sin backend conectado aún. Ver contact.html para conectar un servicio.
-   - PROJECTS: 4 casos de muestra (BRIEF.md). Reemplazar por proyectos reales del estudio. */
+   - PROJECTS: respaldo local. En producción assets/js/sanity.js trae los proyectos en vivo
+     desde Sanity (proyecto w6medegk, dataset production) y reemplaza esta lista.
+
+   CONTENIDO EN VIVO (Sanity Studio): https://roba-portafolio.sanity.studio/
+   Los campos editables por proyecto son: título, slug, cliente, año, categoría, código,
+   servicio, rondas de cambios, resumen, entregables, portada y galería (4 imágenes). */
 (function (root) {
   var ROBA = {
+    SANITY: { projectId: 'w6medegk', dataset: 'production', apiVersion: '2024-10-01' },
     PLACE: { label: 'Bogotá · Remoto', timeZone: 'America/Bogota' },
     REEL_READY: true,
     EMAIL: 'hola@roba.example',
@@ -75,7 +81,11 @@
   };
 
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
-  function img(p, n) { return 'assets/img/work/' + p.slug + '/' + n + '.jpg'; }
+  function img(p, n) {
+    if (p && p.images && p.images[n]) return p.images[n];
+    return 'assets/img/work/' + p.slug + '/' + n + '.jpg';
+  }
+  ROBA.imgSrc = img;
 
   /* Collage estilo Atypikal para cada proyecto: piezas sobre una línea vertical divisoria. */
   ROBA.collageHTML = function (p, i) {

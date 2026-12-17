@@ -1,0 +1,24 @@
+{
+  "name": "roba-studio",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Sanity Studio for the Rob@ portfolio (projects shown on the site's home and work pages)",
+  "scripts": {
+    "dev": "sanity dev",
+    "start": "sanity start",
+    "build": "sanity build",
+    "deploy": "sanity deploy",
+    "seed": "node seed/seed.mjs"
+  },
+  "dependencies": {
+    "@sanity/vision": "^7.1.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "sanity": "^7.1.0",
+    "styled-components": "^6.7.0"
+  },
+  "devDependencies": {
+    "@sanity/cli": "^8.42.0",
+    "@sanity/client": "^8.18.0"
+  }
+}
