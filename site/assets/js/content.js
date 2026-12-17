@@ -30,7 +30,7 @@
     ],
     PROJECTS: [
       /* caso de muestra: reemplazar con trabajo real */
-      { slug: 'diablita', title: 'Diablita Picante', client: 'Salsa Diablita', tag: 'Campañas', year: 2026,
+      { slug: 'diablita', tagline: 'Que pique de verdad.', title: 'Diablita Picante', client: 'Salsa Diablita', tag: 'Campañas', year: 2026,
         code: 'Q1/F26', service: 'Campaña', revisions: 9,
         lede: 'Lanzamiento de una salsa picante artesanal: un comercial de 30 segundos, seis versiones verticales para Reels y TikTok y fotos de producto para tienda y domicilios.',
         deliverables: ['Campaña', 'Comercial 30s', 'Piezas 9:16', 'Foto producto'],
@@ -42,7 +42,7 @@
           '04': 'Joven vestida de rojo sosteniendo una botella de salsa picante de noche'
         } },
       /* caso de muestra: reemplazar con trabajo real */
-      { slug: 'night-run', title: 'Correr de Noche', client: 'Pace Club Bogotá', tag: 'Comerciales', year: 2026,
+      { slug: 'night-run', tagline: 'Chapinero corre de noche.', title: 'Correr de Noche', client: 'Pace Club Bogotá', tag: 'Comerciales', year: 2026,
         code: 'Q2/F26', service: 'Comercial', revisions: 6,
         lede: 'Pieza principal de 60 segundos para convocar nuevos corredores en Chapinero y tres cortes de 15 segundos pensados para pauta en Instagram.',
         deliverables: ['Comercial 60s', 'Cortes de pauta', 'Color'],
@@ -54,7 +54,7 @@
           '04': 'Retrato nocturno de una corredora con chaleco rojo'
         } },
       /* caso de muestra: reemplazar con trabajo real */
-      { slug: 'dos-leches', title: 'Treinta Días de Antojo', client: 'Heladería Dos Leches', tag: 'Contenido', year: 2025,
+      { slug: 'dos-leches', tagline: 'Un helado para cada día.', title: 'Treinta Días de Antojo', client: 'Heladería Dos Leches', tag: 'Contenido', year: 2025,
         code: 'Q3/F25', service: 'Contenido', revisions: 4,
         lede: 'Un mes entero de redes resuelto en dos jornadas de grabación: treinta videos cortos con flash directo, listos para publicar todos los días.',
         deliverables: ['Contenido mensual', '30 Reels', 'Fotografía'],
@@ -66,7 +66,7 @@
           '04': 'Niño riendo con camiseta de rayas y una paleta de fresa en la mano'
         } },
       /* caso de muestra: reemplazar con trabajo real */
-      { slug: 'luna-verde', title: 'Sesión en Estudio', client: 'Luna Verde', tag: 'Edición', year: 2025,
+      { slug: 'luna-verde', tagline: 'Cuatro cámaras, una sola toma.', title: 'Sesión en Estudio', client: 'Luna Verde', tag: 'Edición', year: 2025,
         code: 'Q4/F25', service: 'Edición', revisions: 7,
         lede: 'Concierto íntimo grabado a cuatro cámaras: edición del set completo para YouTube y tres clips verticales cortados al golpe de la batería.',
         deliverables: ['Edición multicámara', 'Color', 'Clips para redes'],

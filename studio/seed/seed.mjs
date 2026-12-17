@@ -58,6 +58,7 @@ for (const [i, p] of ROBA.PROJECTS.entries()) {
     _id: `project-${p.slug}`,
     _type: 'project',
     title: p.title,
+    tagline: p.tagline || '',
     slug: {_type: 'slug', current: p.slug},
     client: p.client,
     year: p.year,

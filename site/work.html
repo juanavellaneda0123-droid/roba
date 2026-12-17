@@ -23,6 +23,7 @@
 <link rel="stylesheet" href="assets/motion/motion.css">
 <link rel="stylesheet" href="assets/css/ascii.css">
 <link rel="stylesheet" href="assets/css/site.css">
+<link rel="stylesheet" href="assets/css/portfolio.css">
 <script>document.documentElement.classList.add('m-enter');setTimeout(function(){document.documentElement.classList.add('m-enter-done')},700)</script>
 </head>
 <body>
@@ -69,186 +70,63 @@
   </button>
 </div>
 
-<main id="main" class="page-top">
-  <section style="padding:0" aria-labelledby="work-h1">
-    <div class="work-h">
+<main id="main" class="page-top page-top--work">
+  <header class="work-header">
+    <div class="work-header__sub b-medium" aria-hidden="true">
+      <span>2025</span>
+      <span>———</span>
+      <span>2026</span>
+    </div>
+    <div class="work-header__field">
       <h1 id="work-h1" data-ascii="text">Trabajo</h1>
-      <sup aria-label="Mostrando 4 casos">(<span data-shown>4</span>)</sup>
     </div>
+  </header>
 
-    <div class="filters" aria-label="Filtrar trabajos">
-      <div>
-        <h2>Mostrar</h2>
-        <ul>
-          <li><button class="fbtn fbtn--all" type="button" data-filter="reset">Todos los casos (4)</button></li>
-        </ul>
+  <section class="work-featured" aria-label="Casos destacados">
+    <div class="bgrid" id="work-featured"></div>
+  </section>
+
+  <section class="work-intro" aria-labelledby="intro-h">
+    <div class="work-intro__in">
+      <p class="b-label">Explora los casos</p>
+      <h2 id="intro-h" class="b-h2">Campañas, comerciales, contenido para redes y edición. Video listo para salir esta semana, no el próximo trimestre.</h2>
+    </div>
+  </section>
+
+  <section class="work-svc" aria-label="Qué hacemos">
+    <a class="bmarq" href="index.html#services" data-wipe="Servicios" data-cursor="Ver">
+      <div class="bmarq__media" aria-hidden="true">
+        <div class="bmarq__track">
+          <div class="bmarq__grp"><span>Contenido para redes</span><span>·</span><span>Edición de video</span><span>·</span><span>Comerciales y pauta</span><span>·</span><span>Campañas completas</span><span>·</span></div>
+          <div class="bmarq__grp"><span>Contenido para redes</span><span>·</span><span>Edición de video</span><span>·</span><span>Comerciales y pauta</span><span>·</span><span>Campañas completas</span><span>·</span></div>
+        </div>
       </div>
-      <div>
-        <h2>Año</h2>
-        <ul>
-          <li><button class="fbtn" type="button" data-filter="cur" data-value="all" aria-pressed="true">Todos (4)</button></li>
-          <li><button class="fbtn" type="button" data-filter="cur" data-value="2026" aria-pressed="false">2026 (2)</button></li>
-          <li><button class="fbtn" type="button" data-filter="cur" data-value="2025" aria-pressed="false">2025 (2)</button></li>
-        </ul>
+      <div class="bmarq__titles">
+        <span class="bcard__title">
+          <span class="bcard__swap">
+            <span class="bcard__name"><span style="--i:0">Lo</span> <span style="--i:1">que</span> <span style="--i:2">hacemos</span></span>
+            <span class="bcard__tag" aria-hidden="true"><span style="--i:0">↳</span> <span style="--i:1">Lo</span> <span style="--i:2">que</span> <span style="--i:3">hacemos</span></span>
+          </span>
+        </span>
+        <span class="bmarq__meta">4 frentes</span>
       </div>
-      <div>
-        <h2>Tipo</h2>
-        <ul>
-          <li><button class="fbtn" type="button" data-filter="tag" data-value="all" aria-pressed="true">Todos (4)</button></li>
-          <li><button class="fbtn" type="button" data-filter="tag" data-value="Campañas" aria-pressed="false">Campañas (1)</button></li>
-          <li><button class="fbtn" type="button" data-filter="tag" data-value="Comerciales" aria-pressed="false">Comerciales (1)</button></li>
-          <li><button class="fbtn" type="button" data-filter="tag" data-value="Contenido" aria-pressed="false">Contenido (1)</button></li>
-          <li><button class="fbtn" type="button" data-filter="tag" data-value="Edición" aria-pressed="false">Edición (1)</button></li>
-        </ul>
-      </div>
-      <div class="view" role="group" aria-label="Cambiar vista">
-        <button class="fbtn" type="button" data-view="list" aria-pressed="true">Lista</button>
-        <button class="fbtn" type="button" data-view="grid" aria-pressed="false">Mosaico</button>
+    </a>
+  </section>
+
+  <section class="plist" aria-labelledby="plist-h">
+    <div class="plist__divider">
+      <div class="plist__slot"><h2 id="plist-h" class="b-medium">No. Proyectos</h2></div>
+      <div class="plist__line"></div>
+    </div>
+    <div class="plist__head">
+      <div class="plist__count" aria-hidden="true"><span data-count>04</span></div>
+      <div class="plist__selectors">
+        <label class="bselect"><span class="sr-only">Filtrar por categoría</span><select id="filter-tag" aria-label="Filtrar por categoría"></select></label>
+        <label class="bselect"><span class="sr-only">Filtrar por año</span><select id="filter-year" aria-label="Filtrar por año"></select></label>
       </div>
     </div>
-
-    <div class="work-list">
-    <!-- caso de muestra: reemplazar con proyectos reales del estudio -->
-    <article class="wrow" data-year="2026" data-tag="Campañas">
-      <div class="row">
-        <h2 class="row__title"><a href="#diablita" data-cursor="Ver">Diablita Picante</a></h2>
-        <span class="row__year">2026</span>
-        <span class="row__client">Salsa Diablita · Campañas</span>
-        <span class="row__n">(N°1 / 4)</span>
-      </div>
-      <div class="strip">
-        <a href="#diablita" data-cursor="Ver">
-          <div class="sq" data-ascii="image">
-            <img src="assets/img/work/diablita/01.jpg" alt="Botella de salsa picante sobre hielo rodeada de ajíes rojos frescos" width="1200" height="1200" decoding="async">
-          </div>
-        </a>
-        <a href="#diablita" data-cursor="Ver">
-          <div class="sq" data-ascii="image" data-ascii-color="red">
-            <img src="assets/img/work/diablita/02.jpg" alt="Grupo de amigos comiendo tacos y riendo en una mesa nocturna" width="1200" height="1200" decoding="async">
-          </div>
-        </a>
-        <a href="#diablita" data-cursor="Ver">
-          <div class="sq" data-ascii="image">
-            <img src="assets/img/work/diablita/03.jpg" alt="Ají rojo goteando salsa picante sobre fondo oscuro" width="1200" height="1200" decoding="async">
-          </div>
-        </a>
-        <a href="#diablita" data-cursor="Ver">
-          <div class="sq" data-ascii="image">
-            <img src="assets/img/work/diablita/04.jpg" alt="Joven vestida de rojo sosteniendo una botella de salsa picante de noche" width="1200" height="1200" decoding="async">
-          </div>
-        </a>
-      </div>
-      <div class="wrow__see">
-        <a class="arrow-link" href="#diablita" data-cursor="Ver"><span class="u">Ver caso</span><svg viewBox="0 0 18 12" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M0 6h16M11 1l5 5-5 5"/></svg></a>
-      </div>
-    </article>
-
-    <!-- caso de muestra: reemplazar con proyectos reales del estudio -->
-    <article class="wrow" data-year="2026" data-tag="Comerciales">
-      <div class="row">
-        <h2 class="row__title"><a href="#night-run" data-cursor="Ver">Correr de Noche</a></h2>
-        <span class="row__year">2026</span>
-        <span class="row__client">Pace Club Bogotá · Comerciales</span>
-        <span class="row__n">(N°2 / 4)</span>
-      </div>
-      <div class="strip">
-        <a href="#night-run" data-cursor="Ver">
-          <div class="sq" data-ascii="image">
-            <img src="assets/img/work/night-run/01.jpg" alt="Grupo de corredores atravesando una avenida de noche" width="1200" height="1200" loading="lazy" decoding="async">
-          </div>
-        </a>
-        <a href="#night-run" data-cursor="Ver">
-          <div class="sq" data-ascii="image" data-ascii-color="red">
-            <img src="assets/img/work/night-run/02.jpg" alt="Tenis de correr pisando un charco sobre el asfalto mojado" width="1200" height="1200" loading="lazy" decoding="async">
-          </div>
-        </a>
-        <a href="#night-run" data-cursor="Ver">
-          <div class="sq" data-ascii="image">
-            <img src="assets/img/work/night-run/03.jpg" alt="Corredores estirando junto a una columna de concreto debajo de un puente" width="1200" height="1200" loading="lazy" decoding="async">
-          </div>
-        </a>
-        <a href="#night-run" data-cursor="Ver">
-          <div class="sq" data-ascii="image">
-            <img src="assets/img/work/night-run/04.jpg" alt="Retrato nocturno de una corredora con chaleco rojo" width="1200" height="1200" loading="lazy" decoding="async">
-          </div>
-        </a>
-      </div>
-      <div class="wrow__see">
-        <a class="arrow-link" href="#night-run" data-cursor="Ver"><span class="u">Ver caso</span><svg viewBox="0 0 18 12" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M0 6h16M11 1l5 5-5 5"/></svg></a>
-      </div>
-    </article>
-
-    <!-- caso de muestra: reemplazar con proyectos reales del estudio -->
-    <article class="wrow" data-year="2025" data-tag="Contenido">
-      <div class="row">
-        <h2 class="row__title"><a href="#dos-leches" data-cursor="Ver">Treinta Días de Antojo</a></h2>
-        <span class="row__year">2025</span>
-        <span class="row__client">Heladería Dos Leches · Contenido</span>
-        <span class="row__n">(N°3 / 4)</span>
-      </div>
-      <div class="strip">
-        <a href="#dos-leches" data-cursor="Ver">
-          <div class="sq" data-ascii="image">
-            <img src="assets/img/work/dos-leches/01.jpg" alt="Mano sosteniendo un cono de helado de fresa con cereza frente al cielo azul" width="1200" height="1200" loading="lazy" decoding="async">
-          </div>
-        </a>
-        <a href="#dos-leches" data-cursor="Ver">
-          <div class="sq" data-ascii="image" data-ascii-color="red">
-            <img src="assets/img/work/dos-leches/02.jpg" alt="Amigos compartiendo helados en la barra rosada de una heladería" width="1200" height="1200" loading="lazy" decoding="async">
-          </div>
-        </a>
-        <a href="#dos-leches" data-cursor="Ver">
-          <div class="sq" data-ascii="image">
-            <img src="assets/img/work/dos-leches/03.jpg" alt="Copas de helado y conos sobre una mesa roja vistos desde arriba" width="1200" height="1200" loading="lazy" decoding="async">
-          </div>
-        </a>
-        <a href="#dos-leches" data-cursor="Ver">
-          <div class="sq" data-ascii="image">
-            <img src="assets/img/work/dos-leches/04.jpg" alt="Niño riendo con camiseta de rayas y una paleta de fresa en la mano" width="1200" height="1200" loading="lazy" decoding="async">
-          </div>
-        </a>
-      </div>
-      <div class="wrow__see">
-        <a class="arrow-link" href="#dos-leches" data-cursor="Ver"><span class="u">Ver caso</span><svg viewBox="0 0 18 12" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M0 6h16M11 1l5 5-5 5"/></svg></a>
-      </div>
-    </article>
-
-    <!-- caso de muestra: reemplazar con proyectos reales del estudio -->
-    <article class="wrow" data-year="2025" data-tag="Edición">
-      <div class="row">
-        <h2 class="row__title"><a href="#luna-verde" data-cursor="Ver">Sesión en Estudio</a></h2>
-        <span class="row__year">2025</span>
-        <span class="row__client">Luna Verde · Edición</span>
-        <span class="row__n">(N°4 / 4)</span>
-      </div>
-      <div class="strip">
-        <a href="#luna-verde" data-cursor="Ver">
-          <div class="sq" data-ascii="image">
-            <img src="assets/img/work/luna-verde/01.jpg" alt="Cantante frente al micrófono bajo luces rojas y verdes" width="1200" height="1200" loading="lazy" decoding="async">
-          </div>
-        </a>
-        <a href="#luna-verde" data-cursor="Ver">
-          <div class="sq" data-ascii="image" data-ascii-color="red">
-            <img src="assets/img/work/luna-verde/02.jpg" alt="Baterista en pleno golpe durante la grabación en vivo" width="1200" height="1200" loading="lazy" decoding="async">
-          </div>
-        </a>
-        <a href="#luna-verde" data-cursor="Ver">
-          <div class="sq" data-ascii="image">
-            <img src="assets/img/work/luna-verde/03.jpg" alt="Manos del público levantadas frente a las luces de tarima" width="1200" height="1200" loading="lazy" decoding="async">
-          </div>
-        </a>
-        <a href="#luna-verde" data-cursor="Ver">
-          <div class="sq" data-ascii="image">
-            <img src="assets/img/work/luna-verde/04.jpg" alt="Primer plano de una guitarra eléctrica roja en vivo" width="1200" height="1200" loading="lazy" decoding="async">
-          </div>
-        </a>
-      </div>
-      <div class="wrow__see">
-        <a class="arrow-link" href="#luna-verde" data-cursor="Ver"><span class="u">Ver caso</span><svg viewBox="0 0 18 12" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M0 6h16M11 1l5 5-5 5"/></svg></a>
-      </div>
-    </article>
-    </div>
-    <p class="work-empty" hidden>No hay casos de ese tipo en ese año. <button class="fbtn fbtn--all" type="button" data-filter="reset" style="text-decoration:underline">Mostrar todos</button></p>
+    <div class="bgrid" id="work-projects"></div>
+    <p class="work-empty" hidden>No hay casos con ese filtro. <button class="linkish" type="button" data-filter-reset>Ver todos</button></p>
   </section>
 
   <section class="talk-sec" aria-labelledby="talk-w">

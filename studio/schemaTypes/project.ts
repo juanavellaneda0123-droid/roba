@@ -40,6 +40,14 @@ export const project = defineType({
       validation: (Rule) => Rule.required(),
     }),
     defineField({
+      name: 'tagline',
+      title: 'Frase corta (se ve al pasar el cursor sobre la tarjeta)',
+      type: 'string',
+      group: 'info',
+      description: 'Ej. «Que pique de verdad.» Se muestra con la flecha ↳ encima del título.',
+      validation: (Rule) => Rule.max(60),
+    }),
+    defineField({
       name: 'client',
       title: 'Cliente / marca',
       type: 'string',

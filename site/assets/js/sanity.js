@@ -10,7 +10,7 @@
   if (!S.projectId || !S.dataset || !window.fetch) return;
 
   var QUERY = '*[_type == "project" && defined(slug.current)] | order(order asc, year desc) {' +
-    '_id, title, "slug": slug.current, client, year, tag, code, service, revisions, lede, deliverables, featured,' +
+    '_id, title, tagline, "slug": slug.current, client, year, tag, code, service, revisions, lede, deliverables, featured,' +
     ' "cover": cover{"url": asset->url, "alt": alt},' +
     ' "gallery": gallery[]{"url": asset->url, "alt": alt}' +
     '}';
@@ -43,6 +43,7 @@
       _id: doc._id,
       slug: doc.slug,
       title: doc.title || 'Proyecto',
+      tagline: doc.tagline || '',
       client: doc.client || '',
       tag: doc.tag || 'Campañas',
       year: doc.year || new Date().getFullYear(),

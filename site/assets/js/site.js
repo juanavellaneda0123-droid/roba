@@ -270,47 +270,91 @@
     });
   });
 
+  /* ======================================================================== portfolio cards (Büro-style) */
+  function swapHTML(p) {
+    var E = R.esc;
+    function words(txt, start) {
+      return String(txt).trim().split(/\s+/).map(function (w, k) {
+        return '<span style="--i:' + (start + k) + '">' + E(w) + '</span>';
+      }).join(' ');
+    }
+    var tag = p.tagline || p.service || p.tag || '';
+    return '<span class="bcard__swap">' +
+      '<span class="bcard__name">' + words(p.title, 0) + '</span>' +
+      '<span class="bcard__tag" aria-hidden="true">' + words('↳ ' + tag, 0) + '</span>' +
+      '</span>';
+  }
+  function bcardHTML(p, i, size, ratio, hrefBase, eager) {
+    var E = R.esc;
+    var sub = p.service || (p.deliverables && p.deliverables[0]) || '';
+    return '<a class="bcard" data-size="' + size + '" data-year="' + p.year + '" data-tag="' + E(p.tag) + '" href="' + hrefBase + '#' + p.slug + '"' +
+      ' style="--card-ratio:' + ratio + '" data-cursor="Ver">' +
+      '<div class="bcard__media"><img src="' + R.imgSrc(p, 'cover') + '" alt="' + E(p.alt.cover) + '" width="2400" height="1350"' +
+        ' loading="' + (eager ? 'eager' : 'lazy') + '" decoding="async"></div>' +
+      '<div class="bcard__meta">' +
+        '<span class="bcard__title">' + swapHTML(p) + '</span>' +
+        '<span class="bcard__subtitle">' + E(sub) + '</span>' +
+        '<span class="bcard__industry">' + E(p.tag) + '</span>' +
+      '</div></a>';
+  }
+  var RATIOS = ['41 / 26', '1', '41 / 26', '1'];
+
   /* ======================================================================== work page */
-  var list = $('.work-list');
-  if (list) {
-    var rows = $$('.wrow', list), empty = $('.work-empty');
-    var state = { cur: 'all', tag: 'all' };
+  var projGrid = $('#work-projects'), featGrid = $('#work-featured');
+  var ov = $('#project'), closeOv = null;
+  function projects() { return R.PROJECTS || []; }
+  function find(slug) { var P = projects(); for (var i = 0; i < P.length; i++) if (P[i].slug === slug) return i; return -1; }
+  if (projGrid) {
+    var state = { tag: 'all', year: 'all' };
+    function cards() { return $$('.bcard', projGrid); }
     function apply() {
       var shown = 0;
-      rows.forEach(function (r) {
-        var ok = (state.cur === 'all' || r.getAttribute('data-year') === state.cur) && (state.tag === 'all' || r.getAttribute('data-tag') === state.tag);
-        if (ok) { shown++; r.hidden = false; requestAnimationFrame(function () { r.classList.remove('is-out'); }); }
-        else { r.classList.add('is-out'); r.hidden = true; }
+      cards().forEach(function (c) {
+        var ok = (state.tag === 'all' || c.getAttribute('data-tag') === state.tag) && (state.year === 'all' || String(c.getAttribute('data-year')) === state.year);
+        c.hidden = !ok; if (ok) shown++;
       });
-      if (empty) empty.hidden = shown > 0;
-      var c = $('[data-shown]'); if (c) c.textContent = shown;
-      onScroll();
+      var empty = $('.work-empty'); if (empty) empty.hidden = shown > 0;
+      var c = $('[data-count]', $('.plist') || d); if (c) c.textContent = String(shown).padStart(2, '0');
     }
-    var filtersBox = $('.filters');
-    if (filtersBox) filtersBox.addEventListener('click', function (e) {
-      var b = e.target.closest ? e.target.closest('[data-filter]') : null;
-      if (!b) return;
-      var k = b.getAttribute('data-filter'), v = b.getAttribute('data-value');
-      if (k === 'reset') { state.cur = 'all'; state.tag = 'all'; }
-      else state[k] = v;
-      $$('[data-filter]').forEach(function (x) {
-        var xk = x.getAttribute('data-filter'); if (xk === 'reset') return;
-        x.setAttribute('aria-pressed', String(state[xk] === x.getAttribute('data-value')));
-      });
-      apply();
-    });
-    $$('[data-view]').forEach(function (b) {
-      b.addEventListener('click', function () {
-        var g = b.getAttribute('data-view') === 'grid';
-        list.classList.toggle('is-grid', g);
-        $$('[data-view]').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
-      });
+    var selTag = $('#filter-tag'), selYear = $('#filter-year');
+    function fillSelects(P) {
+      if (selTag) {
+        var tags = []; P.forEach(function (p) { if (p.tag && tags.indexOf(p.tag) < 0) tags.push(p.tag); });
+        selTag.innerHTML = '<option value="all">Todas las categorías (' + P.length + ')</option>' + tags.map(function (t) {
+          return '<option value="' + R.esc(t) + '">' + R.esc(t) + ' (' + P.filter(function (p) { return p.tag === t; }).length + ')</option>';
+        }).join('');
+        selTag.value = state.tag;
+      }
+      if (selYear) {
+        var years = []; P.forEach(function (p) { var y = String(p.year); if (years.indexOf(y) < 0) years.push(y); });
+        years.sort(function (a, b) { return b - a; });
+        selYear.innerHTML = '<option value="all">Todos los años</option>' + years.map(function (y) {
+          return '<option value="' + y + '">' + y + ' (' + P.filter(function (p) { return String(p.year) === y; }).length + ')</option>';
+        }).join('');
+        selYear.value = state.year;
+      }
+    }
+    if (selTag) selTag.addEventListener('change', function () { state.tag = selTag.value; apply(); });
+    if (selYear) selYear.addEventListener('change', function () { state.year = selYear.value; apply(); });
+    $$('[data-filter-reset]').forEach(function (b) {
+      b.addEventListener('click', function () { state.tag = 'all'; state.year = 'all'; if (selTag) selTag.value = 'all'; if (selYear) selYear.value = 'all'; apply(); });
     });
 
+    function renderWork(P) {
+      if (!P.length) return;
+      if (featGrid) {
+        var hero = P.filter(function (p) { return p.featured !== false; }).slice(0, 2);
+        featGrid.innerHTML = hero.map(function (p, i) { return bcardHTML(p, i, 'medium', i === 0 ? '41 / 26' : '1', '', true); }).join('');
+      }
+      projGrid.innerHTML = P.map(function (p, i) { return bcardHTML(p, i, 'medium', RATIOS[i % RATIOS.length], '', i < 2); }).join('');
+      state.tag = 'all'; state.year = 'all';
+      fillSelects(P);
+      apply();
+      var ftLink = $('.ftr__cols a[href="work.html"]'); if (ftLink) ftLink.textContent = 'Trabajo (' + P.length + ')';
+      var sup = $('.work-h sup'); if (sup) sup.setAttribute('aria-label', 'Mostrando ' + P.length + ' casos');
+    }
+
     /* project overlay at work.html#<slug> */
-    var ov = $('#project'), closeOv = null;
-    function projects() { return R.PROJECTS || []; }
-    function find(slug) { var P = projects(); for (var i = 0; i < P.length; i++) if (P[i].slug === slug) return i; return -1; }
     function render(i) {
       var P = projects(), p = P[i], n = P[(i + 1) % P.length], E = R.esc;
       $('.ov__body', ov).innerHTML =
@@ -340,83 +384,34 @@
     if (ov) {
       w.addEventListener('hashchange', openFromHash);
       $$('[data-close]', ov).forEach(function (b) { b.addEventListener('click', function () { if (closeOv) { var c = closeOv; closeOv = null; c(); } }); });
-      if (location.hash) openFromHash();
     }
-
-    /* live Sanity data: repaint the list, filters and overlay */
-    function rebuildFilters(P) {
-      var box = $('.filters'); if (!box) return;
-      var years = [], tags = [];
-      P.forEach(function (p) {
-        if (years.indexOf(String(p.year)) < 0) years.push(String(p.year));
-        if (tags.indexOf(p.tag) < 0) tags.push(p.tag);
-      });
-      years.sort(function (a, b) { return b - a; });
-      function count(fn) { return P.filter(fn).length; }
-      function btn(kind, value, label) {
-        return '<li><button class="fbtn" type="button" data-filter="' + kind + '" data-value="' + value + '" aria-pressed="' + (value === 'all') + '">' + label + '</button></li>';
-      }
-      var reset = $('[data-filter="reset"]', box); if (reset) reset.textContent = 'Todos los casos (' + P.length + ')';
-      var curUl = $('[data-filter="cur"]', box), tagUl = $('[data-filter="tag"]', box);
-      if (curUl) curUl.parentNode.innerHTML = btn('cur', 'all', 'Todos (' + P.length + ')') + years.map(function (y) { return btn('cur', y, y + ' (' + count(function (p) { return String(p.year) === y; }) + ')'); }).join('');
-      if (tagUl) tagUl.parentNode.innerHTML = btn('tag', 'all', 'Todos (' + P.length + ')') + tags.map(function (t) { return btn('tag', t, t + ' (' + count(function (p) { return p.tag === t; }) + ')'); }).join('');
-      var sup = $('.work-h sup'); if (sup) sup.setAttribute('aria-label', 'Mostrando ' + P.length + ' casos');
+    function repaint(P) {
+      renderWork(P);
+      if (ov && location.hash) openFromHash();
     }
-    function wrowHTML(p, i, total) {
-      var E = R.esc, sq = ['01', '02', '03', '04'];
-      return '<article class="wrow" data-year="' + p.year + '" data-tag="' + E(p.tag) + '">' +
-        '<div class="row"><h2 class="row__title"><a href="#' + p.slug + '" data-cursor="Ver">' + E(p.title) + '</a></h2>' +
-        '<span class="row__year">' + p.year + '</span><span class="row__client">' + E(p.client) + ' · ' + E(p.tag) + '</span>' +
-        '<span class="row__n">(N°' + (i + 1) + ' / ' + total + ')</span></div>' +
-        '<div class="strip">' + sq.map(function (n, k) {
-          return '<a href="#' + p.slug + '" data-cursor="Ver"><div class="sq" data-ascii="image"' + (k === 1 ? ' data-ascii-color="red"' : '') + '>' +
-            '<img src="' + R.imgSrc(p, n) + '" alt="' + E(p.alt[n]) + '" width="1200" height="1200" decoding="async"></div></a>';
-        }).join('') + '</div>' +
-        '<div class="wrow__see"><a class="arrow-link" href="#' + p.slug + '" data-cursor="Ver"><span class="u">Ver caso</span><svg viewBox="0 0 18 12" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M0 6h16M11 1l5 5-5 5"/></svg></a></div>' +
-        '</article>';
-    }
+    renderWork(projects());
+    if (ov && location.hash) openFromHash();
     w.addEventListener('roba:projects', function (e) {
       var P = (e.detail && e.detail.projects) || [];
-      if (!P.length) return;
-      list.innerHTML = P.map(function (p, i) { return wrowHTML(p, i, P.length); }).join('');
-      rows = $$('.wrow', list);
-      state.cur = 'all'; state.tag = 'all';
-      rebuildFilters(P);
-      apply();
-      if (w.RobaASCII && w.RobaASCII.init) w.RobaASCII.init(list);
-      if (location.hash) openFromHash();
+      if (P.length) repaint(P);
     });
   }
 
   /* ======================================================================== home page: live projects */
-  var featSec = $('#work');
-  if (featSec && !$('.work-list')) {
+  var featSec = $('#work'), homeGrid = $('#home-projects');
+  if (featSec && homeGrid) {
     function renderHome(P) {
       var all = P.filter(function (p) { return p.featured !== false; });
+      if (!all.length) all = P;
       if (!all.length) return;
       var E = R.esc, h2 = $('#feat-h');
-      if (h2) h2.textContent = '02 / Trabajos recientes (' + all.length + ')';
-      $$('.proj', featSec).forEach(function (n) { n.parentNode.removeChild(n); });
-      var html = all.map(function (p, i) {
-        return '<article class="proj" id="proj-' + p.slug + '">' +
-          '<div class="row"><h3 class="row__title"><a href="work.html#' + p.slug + '" data-wipe="Trabajo" data-cursor="Ver">' + E(p.title) + '</a></h3>' +
-          '<span class="row__year">' + p.year + '</span><span class="row__client">' + E(p.client) + '</span>' +
-          '<span class="row__n">(N°' + (i + 1) + ' / ' + all.length + ')</span></div>' +
-          '<div class="stage-wrap"><div class="stage" data-cursor="Ver">' + R.collageHTML(p, i) + '</div>' +
-          '<div class="stage__copy"><p>' + E(p.lede) + '</p><p class="svc-list">' + p.deliverables.map(E).join(' + ') + '</p></div>' +
-          '<div class="stage__see"><a class="arrow-link" href="work.html#' + p.slug + '" data-wipe="Trabajo" data-cursor="Ver"><span class="u">Ver caso</span><svg viewBox="0 0 18 12" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M0 6h16M11 1l5 5-5 5"/></svg></a></div></div>' +
-          '</article>';
-      }).join('');
-      var ctaWrap = null, kids = featSec.children;
-      for (var k = kids.length - 1; k >= 0; k--) { if ($('.btn', kids[k])) { ctaWrap = kids[k]; break; } }
-      if (ctaWrap) ctaWrap.insertAdjacentHTML('beforebegin', html); else featSec.insertAdjacentHTML('beforeend', html);
+      if (h2) h2.textContent = '02 / Trabajos recientes (' + String(all.length).padStart(2, '0') + ')';
+      homeGrid.innerHTML = all.map(function (p, i) { return bcardHTML(p, i, 'medium', RATIOS[i % RATIOS.length], 'work.html', i < 2); }).join('');
       $$('.btn', featSec).forEach(function (b) { if (/Ver (los|\d+) casos|Ver el portafolio/.test(b.textContent)) b.textContent = 'Ver los ' + all.length + ' casos →'; });
-      var idxList = $('.dots-idx');
-      if (idxList) idxList.innerHTML = all.map(function (p, i) { return '<li><a href="#proj-' + p.slug + '" aria-current="' + (i === 0) + '"><span>' + E(p.code || ('0' + (i + 1))) + '</span></a></li>'; }).join('');
       var ftLink = $('.ftr__cols a[href="work.html"]'); if (ftLink) ftLink.textContent = 'Trabajo (' + P.length + ')';
-      if (w.RobaASCII && w.RobaASCII.init) w.RobaASCII.init(featSec);
       onScroll();
     }
+    renderHome(projects());
     w.addEventListener('roba:projects', function (e) {
       var P = (e.detail && e.detail.projects) || [];
       if (P.length) renderHome(P);

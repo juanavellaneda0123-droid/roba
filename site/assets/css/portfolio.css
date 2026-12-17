@@ -1,0 +1,151 @@
+/* Rob@ · portafolio inspirado en la retícula editorial de Büro (burocratik.com/work):
+   tarjetas de caso con tamaños large / medium / small, pie de tarjeta en tres columnas
+   (título que cambia a frase al pasar el cursor · servicio · categoría) y tipografía
+   grotesca apretada. Host Grotesk ocupa el lugar de Commercial Gräphik (no licenciada). */
+
+:root {
+  --b-gap: clamp(4px, -0.758px + 1.22vw, 20px);
+  --b-margin: clamp(8px, 4.412px + 0.92vw, 20px);
+  --b-width: auto;
+  --b-p-tiny: clamp(13px, 12.103px + 0.23vw, 16px);
+  --b-p-small: clamp(16px, 15.415px + 0.15vw, 18px);
+  --b-p-medium: clamp(20px, 18.791px + 0.31vw, 24px);
+  --b-h2: clamp(32px, 22.484px + 2.44vw, 64px);
+  --b-h1: clamp(56px, 31.001px + 6.41vw, 140px);
+  --b-big: clamp(140px, 110px + 8.5vw, 310px);
+  --b-sans: "Host Grotesk", system-ui, sans-serif;
+  --b-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+/* ---------- typography scale ---------- */
+.b-label { font-family: var(--b-sans); font-size: var(--b-p-small); line-height: 1.2; letter-spacing: -0.04em; font-weight: 400; }
+.b-medium { font-family: var(--b-sans); font-size: var(--b-p-medium); line-height: 1.1; letter-spacing: -0.05em; font-weight: 400; }
+.b-h2 { font-family: var(--b-sans); font-size: var(--b-h2); line-height: 1.1; letter-spacing: -0.07em; font-weight: 400; margin: 0; }
+.b-label { margin: 0 0 12px; }
+
+/* ---------- work page header ---------- */
+.page-top--work, .page-top.page-top--work { padding-top: calc(var(--gut) + clamp(54px, 9vw, 168px) + clamp(20px, 2.6vw, 40px) + 120px); }
+.work-header { position: relative; padding: 0 var(--b-margin) clamp(56px, 7.5vw, 120px); }
+.work-header__sub { width: auto; margin-inline: var(--b-margin); display: flex; justify-content: space-between; align-items: baseline; gap: 1em; padding-top: clamp(12px, 10.791px + 0.31vw, 16px); margin-bottom: clamp(12px, 7.242px + 1.22vw, 28px); white-space: nowrap; }
+.work-header__sub span { flex: 1 1 0; }
+.work-header__sub span:nth-child(2) { flex: 0 0 auto; letter-spacing: -0.1em; text-align: center; }
+.work-header__sub span:last-child { text-align: right; }
+.work-header__field { width: auto; margin-inline: var(--b-margin); min-height: 70vh; position: relative; display: flex; align-items: center; justify-content: center; }
+.work-header h1 { width: 100%; margin: 0; text-align: center; font-family: var(--b-sans); font-size: var(--b-h1); font-weight: 500; line-height: 1; letter-spacing: -0.03em; text-transform: uppercase; color: var(--ink); }
+
+/* ---------- grid ---------- */
+.bgrid { width: auto; margin-inline: var(--b-margin); display: flex; flex-wrap: wrap; align-items: flex-start; gap: 32px var(--b-gap); }
+
+/* ---------- case study card ---------- */
+.bcard { display: inline-block; position: relative; width: 100%; cursor: pointer; color: inherit; text-decoration: none; }
+.bcard[data-size="large"] { width: 100%; }
+.bcard[data-size="medium"] { width: calc((100% - var(--b-gap)) / 2); }
+.bcard[data-size="small"] { width: calc((100% - 3 * var(--b-gap)) / 4); }
+.bcard__media { width: 100%; min-width: 0; overflow: hidden; aspect-ratio: var(--card-ratio, 41 / 26); background: #dcdcd8; }
+.bcard[data-size="large"] .bcard__media { aspect-ratio: 166 / 88; }
+.bcard__media img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.7s var(--b-ease); }
+.bcard:hover .bcard__media img, .bcard:focus-visible .bcard__media img { transform: scale(1.035); }
+
+.bcard[hidden] { display: none; }
+.bcard__meta { display: flex; overflow: hidden; align-items: baseline; gap: 0 var(--b-gap); white-space: nowrap; margin-top: 6px; line-height: 1.2; font-family: var(--b-sans); font-size: var(--b-p-medium); letter-spacing: -0.05em; font-weight: 400; }
+.bcard__title { display: block; position: relative; overflow: hidden; flex: 0 0 auto; width: calc(50% - var(--b-gap)); }
+.bcard[data-size="large"] .bcard__title { width: calc(50% - var(--b-gap)); }
+.bcard[data-size="small"] .bcard__meta { justify-content: space-between; }
+.bcard[data-size="small"] .bcard__title { width: 100%; flex: 0 1 100%; }
+.bcard__subtitle { display: block; flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.bcard__industry { display: block; flex: 0 0 auto; }
+.bcard__industry { margin-left: auto; }
+.bcard[data-size="small"] .bcard__industry { display: none; }
+
+/* title swaps to the tagline on hover / keyboard focus, word by word */
+.bcard__swap { white-space: nowrap; display: block; position: relative; overflow: hidden; }
+.bcard__name, .bcard__tag { display: block; white-space: nowrap; }
+.bcard__tag { position: absolute; inset: 0; }
+.bcard__name span, .bcard__tag span { display: inline-block; transition: transform 0.5s var(--b-ease); transition-delay: calc(var(--i, 0) * 22ms); will-change: transform; }
+.bcard__tag span { transform: translateY(110%); }
+@media (hover: hover) {
+  .bcard:hover .bcard__name span, .bcard:focus-visible .bcard__name span { transform: translateY(-120%); }
+  .bcard:hover .bcard__tag span, .bcard:focus-visible .bcard__tag span { transform: translateY(0); }
+}
+.bcard:focus-visible { outline: 2px solid var(--red); outline-offset: 4px; }
+
+/* ---------- work page sections ---------- */
+.work-featured { width: 100%; padding: 0; }
+main > .work-intro, .work-intro { padding: clamp(56px, 8vw, 120px) var(--b-margin) clamp(28px, 4vw, 48px); }
+.work-intro__in { width: auto; margin-inline: var(--b-margin); padding-left: 16%; }
+.work-intro__in .b-h2 { max-width: 20ch; text-wrap: balance; }
+
+/* marquee showcase card ("Qué hacemos"), echoes the branding card of the reference */
+.work-svc { margin: 0 0 clamp(40px, 6vw, 80px); padding: 0; }
+.bmarq { width: auto; margin-inline: var(--b-margin); display: block; color: inherit; text-decoration: none; }
+.bmarq__media { position: relative; width: 100%; aspect-ratio: 83 / 33; overflow: hidden; background: var(--red); color: var(--bg); display: flex; align-items: center; }
+.bmarq__track { display: flex; width: max-content; will-change: transform; animation: bmarq-scroll 26s linear infinite; }
+.bmarq__grp { display: flex; align-items: center; }
+.bmarq__grp span { display: inline-block; white-space: nowrap; font-family: var(--b-sans); font-size: clamp(36px, 6.2vw, 104px); font-weight: 500; letter-spacing: -0.055em; line-height: 1; padding-right: 0.22em; }
+.bmarq__grp span:nth-child(even) { opacity: 0.55; }
+@keyframes bmarq-scroll { to { transform: translateX(-50%); } }
+.bmarq__titles { display: flex; justify-content: space-between; align-items: baseline; gap: var(--b-gap); margin-top: 8px; font-family: var(--b-sans); font-size: var(--b-p-medium); line-height: 1.2; letter-spacing: -0.05em; white-space: nowrap; }
+.bmarq__titles .bcard__title { width: auto; }
+.bmarq__meta { opacity: 0.4; flex: 0 0 auto; }
+@media (hover: hover) {
+  .bmarq:hover .bcard__name span, .bmarq:focus-visible .bcard__name span { transform: translateY(-120%); }
+  .bmarq:hover .bcard__tag span, .bmarq:focus-visible .bcard__tag span { transform: translateY(0); }
+}
+@media (max-width: 1290px) { .bmarq__media { aspect-ratio: 2 / 1; } }
+@media (max-width: 1023px) { .bmarq__media { aspect-ratio: 3 / 2; } }
+@media (max-width: 743px) { .bmarq__media { aspect-ratio: 13 / 18; } }
+
+/* "No. Proyectos" divider + big count + filters */
+.plist { margin-top: 0; padding: 0 0 clamp(56px, 8vw, 120px); }
+.plist__divider { width: auto; margin-inline: var(--b-margin); position: relative; }
+.plist__slot { padding-bottom: 0.375em; }
+.plist__slot h2 { margin: 0; }
+.plist__line { height: 1px; background: currentColor; }
+.plist__head { width: auto; margin-inline: var(--b-margin); display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding: clamp(8px, 1.1vw, 18px) 0 clamp(20px, 2.4vw, 32px); }
+.plist__count { font-family: var(--b-sans); font-size: var(--b-big); font-weight: 500; line-height: 0.8; letter-spacing: -0.055em; }
+.plist__selectors { display: flex; flex-wrap: wrap; gap: 8px clamp(20px, 2.6vw, 40px); align-items: baseline; padding-bottom: 0.35em; font-family: var(--b-sans); font-size: var(--b-p-medium); letter-spacing: -0.05em; line-height: 1.1; }
+.bselect { position: relative; display: inline-flex; align-items: center; }
+.bselect select { appearance: none; -webkit-appearance: none; background: transparent; border: 0; border-radius: 0; padding: 0 1.35em 0 0; margin: 0; font: inherit; letter-spacing: inherit; color: inherit; cursor: pointer; max-width: 46vw; }
+.bselect::after { content: ""; position: absolute; right: 0.25em; top: 50%; width: 0.4em; height: 0.4em; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: translateY(-70%) rotate(45deg); pointer-events: none; transition: border-color 0.2s; }
+.bselect:hover select, .bselect:hover::after { color: var(--red); border-color: var(--red); }
+.bselect:focus-within { outline: 2px solid var(--red); outline-offset: 4px; }
+.bselect:focus-within select { color: var(--red); }
+
+.work-empty { width: auto; margin: 32px var(--b-margin) 0; font-family: var(--b-sans); font-size: var(--b-p-small); letter-spacing: -0.04em; }
+.work-empty .linkish { background: none; border: 0; padding: 0; font: inherit; color: inherit; text-decoration: underline; cursor: pointer; }
+
+/* ---------- home featured section ---------- */
+.feat--b { padding: clamp(56px, 8vw, 120px) 0; }
+.bsec-head { width: auto; margin: 0 var(--b-margin) clamp(20px, 2.4vw, 32px); display: flex; justify-content: space-between; align-items: baseline; gap: 16px; }
+.bsec-head h2 { margin: 0; font-family: var(--b-sans); font-size: var(--b-p-small); font-weight: 400; line-height: 1.2; letter-spacing: -0.04em; text-transform: none; }
+.bsec-head .arrow-link { text-transform: none; letter-spacing: -0.04em; font-size: var(--b-p-small); min-height: 0; }
+.bsec-foot { width: auto; margin: 32px var(--b-margin) 0; display: flex; }
+
+/* ---------- responsive, mirroring the reference breakpoints ---------- */
+@media (max-width: 1023px) {
+  .page-top--work, .page-top.page-top--work { padding-top: calc(var(--gut) + 38px + clamp(54px, 9vw, 168px) + clamp(20px, 2.6vw, 40px) + 124px); }
+  .work-header__field { min-height: 56vh; }
+  .bcard[data-size="medium"] { width: 100%; }
+  .bcard[data-size="medium"] .bcard__title { width: calc(50% - var(--b-gap)); }
+  .bcard[data-size="small"] { width: calc((100% - var(--b-gap)) / 2); }
+  .work-intro__in { padding-left: 7.5%; }
+}
+@media (max-width: 743px) {
+  .work-header { padding-bottom: 48px; }
+  .work-header__field { min-height: 44vh; }
+  .work-header__sub { font-size: var(--b-p-small); }
+  .bcard[data-size="small"] { width: 100%; }
+  .bcard[data-size="large"] .bcard__media { aspect-ratio: 41 / 26; }
+  .bcard__meta, .bmarq__titles { flex-wrap: wrap; justify-content: space-between; font-size: var(--b-p-small); }
+  .bcard__meta { gap: 0 0.5em; }
+  .bcard__title, .bcard[data-size="medium"] .bcard__title, .bcard[data-size="large"] .bcard__title { flex: 1 1 100%; width: 100%; }
+  .bcard__industry { margin-left: 0; display: inline-block; }
+  .bcard[data-size="small"] .bcard__industry { display: inline-block; }
+  .plist__head { align-items: flex-start; }
+  .plist__selectors { padding-bottom: 0; font-size: var(--b-p-small); }
+  .bselect select { max-width: 70vw; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bcard__name span, .bcard__tag span, .bcard__media img { transition: none; }
+  .bmarq__track { animation: none; }
+}
