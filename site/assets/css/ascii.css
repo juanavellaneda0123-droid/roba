@@ -1,0 +1,75 @@
+/* Rob@ ASCII motion module: the few styles ascii.js needs. Every class is prefixed ra-.
+   Default looks use :where() so page CSS always wins. */
+:root {
+  --ra-ground: #EFF0EE;      /* the colour behind image glyphs; set it on a section with another ground */
+  --ra-ink: #141414;
+  --ra-red: #b5343a;
+  /* --ra-mono: the glyph face. Falls back to --font-mono, then a system monospace stack. */
+}
+
+.ra-rel { position: relative; }
+
+/* Canvas over a picture, or behind a field. Never takes the pointer. */
+.ra-canvas {
+  position: absolute; left: 0; top: 0; width: 100%; height: 100%;
+  display: block; pointer-events: none; z-index: 1;
+}
+.ra-canvas.ra-idle { visibility: hidden; }
+
+/* image: the picture waits under its glyphs (opacity keeps it in the accessibility tree) */
+.ra-image.ra-wait img,
+.ra-image.ra-wait video { opacity: 0; }
+
+/* text: hidden until it scrambles in; the clean copy in .ra-sr is what screen readers read */
+.ra-wait > .ra-txt { opacity: 0; }
+.ra-sr {
+  position: absolute !important; width: 1px; height: 1px; margin: -1px; padding: 0; border: 0;
+  overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap;
+}
+
+/* field: glyphs behind the element's own content */
+.ra-field { isolation: isolate; }
+.ra-field > .ra-canvas { z-index: -1; opacity: var(--ra-field-opacity, .55); }
+
+/* counter: one clipped column per digit, rolled by transform only */
+.ra-counter { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ra-col { display: inline-block; position: relative; clip-path: inset(0 -0.1em); }
+.ra-ph { visibility: hidden; }
+.ra-strip { position: absolute; left: 0; top: 0; width: 100%; display: flex; flex-direction: column; will-change: transform; }
+.ra-strip > span { display: block; text-align: center; }
+
+/* preloader: covers the page on the first visit only */
+:where(.ra-preloader, [data-ascii-preloader]) {
+  position: fixed; inset: 0; z-index: 2147483000;
+  background: var(--ra-ground); color: var(--ra-ink);
+  font: 400 12px/1.4 var(--ra-mono, var(--font-mono, ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace));
+  letter-spacing: .04em; text-transform: uppercase;
+}
+.ra-preloader > .ra-canvas { z-index: 0; opacity: 1; }
+:where(.ra-pre-top, .ra-pre-bottom) {
+  position: absolute; left: 0; right: 0; z-index: 1;
+  display: flex; justify-content: space-between; gap: 16px; padding: 16px clamp(16px, 3vw, 40px);
+}
+:where(.ra-pre-top, .ra-pre-bottom) > span { background: var(--ra-ground); padding: 2px 6px; margin: -2px -6px; }
+:where(.ra-pre-top) { top: 0; }
+:where(.ra-pre-bottom) { bottom: 0; }
+:where(.ra-pre-at) { color: var(--ra-red); }
+.ra-preloading, .ra-preloading body { overflow: hidden; }
+
+/* Safety nets: a preloader marked data-ascii-preloader never shows without script, under reduced
+   motion or on a return visit, and steps aside after 3 s if the script never takes over. */
+[data-ascii-preloader] { animation: ra-failsafe 1ms linear 3s both; }
+.ra-preloader.ra-on { animation: none; }
+@keyframes ra-failsafe { to { visibility: hidden; opacity: 0; } }
+.ra-seen [data-ascii-preloader] { display: none !important; }
+@media (scripting: none) { [data-ascii-preloader] { display: none !important; } }
+
+@media (prefers-reduced-motion: reduce) {
+  [data-ascii-preloader] { display: none !important; }
+  .ra-canvas { display: none !important; }
+  .ra-image.ra-wait img, .ra-image.ra-wait video, .ra-wait > .ra-txt { opacity: 1 !important; }
+}
+@media print {
+  .ra-canvas, .ra-preloader { display: none !important; }
+  .ra-image.ra-wait img, .ra-image.ra-wait video, .ra-wait > .ra-txt { opacity: 1 !important; }
+}

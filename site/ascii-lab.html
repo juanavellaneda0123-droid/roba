@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rob@ · ASCII lab</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:,">
+<!-- Optional: hide the preloader before paint on a return visit in the same session. -->
+<script>try{if(sessionStorage.getItem('roba:preloaded')==='1')document.documentElement.classList.add('ra-seen')}catch(e){}</script>
+<link rel="stylesheet" href="assets/css/ascii.css">
+<script src="assets/js/ascii.js" defer></script>
+<style>
+  :root {
+    --ground: #EFF0EE; --ink: #141414; --muted: #8A8B87; --red: #b5343a; --paper: #FFFFFF;
+    --sans: "Neue Montreal", "Helvetica Neue", Helvetica, Arial, sans-serif;
+    --mono: "JetBrains Mono", "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, "Liberation Mono", monospace;
+    --ra-mono: var(--mono);
+    --pad: clamp(16px, 3vw, 40px);
+  }
+  * { box-sizing: border-box; }
+  html { background: var(--ground); color: var(--ink); }
+  body { margin: 0; font: 400 15px/1.45 var(--sans); overflow-x: hidden; }
+  a { color: inherit; }
+  :focus-visible { outline: 2px solid var(--red); outline-offset: 2px; }
+  .mono { font-family: var(--mono); font-size: 12px; letter-spacing: .04em; text-transform: uppercase; }
+  .muted { color: var(--muted); }
+  .at { color: var(--red); }
+
+  .bar { position: fixed; top: 0; right: 0; z-index: 10; display: flex; gap: 24px; padding: 16px var(--pad); }
+  .bar button { all: unset; cursor: pointer; }
+  .bar button:hover, .bar button:focus-visible { color: var(--red); }
+
+  header { padding: 72px var(--pad) 40px; }
+  .wordmark { font: 400 clamp(64px, 17vw, 260px)/.8 var(--sans); letter-spacing: -.06em; margin: 0; }
+  .nav { list-style: none; margin: 24px 0 0; padding: 0; }
+  .nav li { line-height: 1.6; }
+  .nav a { text-decoration: none; color: var(--muted); }
+  .nav a[aria-current] { color: var(--ink); }
+  .nav a:hover { color: var(--ink); }
+
+  section { padding: 56px var(--pad); border-top: 1px solid var(--ink); }
+  .sec-head { display: grid; grid-template-columns: 1fr auto; gap: 16px; margin-bottom: 28px; align-items: baseline; }
+  .sec-head h2 { font: 400 clamp(28px, 4vw, 52px)/1 var(--sans); letter-spacing: -.03em; margin: 0; text-transform: uppercase; }
+  .sec-head p { margin: 8px 0 0; max-width: 60ch; }
+  .btn { font: inherit; background: none; border: 1px solid var(--ink); color: var(--ink); padding: 10px 14px; cursor: pointer; border-radius: 999px; }
+  .btn:hover { background: var(--ink); color: var(--ground); }
+
+  .strip { display: grid; grid-template-columns: repeat(6, 1fr); gap: 2px; margin: 0 calc(var(--pad) * -1); }
+  .strip figure { margin: 0; }
+  .ph { display: block; aspect-ratio: 1; background: #dcddd9; }
+  .ph img, .ph video { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .wide { aspect-ratio: 16 / 9; }
+  figcaption { display: flex; justify-content: space-between; padding: 8px var(--pad) 0 8px; }
+  .row2 { display: grid; grid-template-columns: 2fr 1fr; gap: 24px; margin-top: 40px; }
+  .note { padding-top: 8px; }
+
+  .motto { font: 400 clamp(44px, 10vw, 160px)/.9 var(--sans); letter-spacing: -.05em; text-transform: uppercase; margin: 0; }
+  .motto span { display: block; }
+  .m2 { padding-left: 18vw; }
+  .m3 { padding-left: 6vw; color: var(--red); }
+  .smallcaps { max-width: 44ch; margin-top: 28px; }
+
+  .counter-line { font: 400 clamp(40px, 9vw, 140px)/1 var(--sans); letter-spacing: -.04em; text-transform: uppercase; margin: 0; }
+  .counter-line .arrow { color: var(--red); }
+
+  .contact { position: relative; min-height: 70vh; display: grid; align-content: end; padding: 40px var(--pad); margin: 0 calc(var(--pad) * -1); }
+  .contact h3 { font: 400 clamp(44px, 9vw, 150px)/.9 var(--sans); letter-spacing: -.05em; text-transform: uppercase; margin: 0; }
+  .contact .mono { margin-top: 20px; }
+  .field-small { position: relative; height: 240px; margin-top: 24px; border: 1px solid var(--ink); display: grid; place-items: center; }
+  .field-small[data-ascii-color="red"] { --ra-field-opacity: .8; }
+
+  footer { padding: 24px var(--pad) 40px; border-top: 1px solid var(--ink); display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+
+  @media (max-width: 760px) {
+    .strip { grid-template-columns: repeat(2, 1fr); }
+    .row2 { grid-template-columns: 1fr; }
+    .sec-head { grid-template-columns: 1fr; }
+    .m2 { padding-left: 10vw; }
+    .bar { gap: 14px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Preloader: 00 → 100 in glyphs, first visit of a session only. -->
+<div class="preloader" data-ascii-preloader></div>
+
+<div class="bar mono">
+  <span class="muted" id="rm">MOTION ON</span>
+  <button type="button" id="replay-pre">REPLAY PRELOADER</button>
+</div>
+
+<header>
+  <h1 class="wordmark">ROB<span class="at">@</span></h1>
+  <ul class="nav mono">
+    <li><a href="#images" aria-current="true" data-ascii="text">ASCII LAB</a></li>
+    <li><a href="#text" data-ascii="text">TEXT</a></li>
+    <li><a href="#counter" data-ascii="text">COUNTER</a></li>
+    <li><a href="#field" data-ascii="text">FIELD</a></li>
+  </ul>
+</header>
+
+<main>
+  <section id="images" aria-labelledby="h-img">
+    <div class="sec-head">
+      <div>
+        <h2 id="h-img" data-ascii="text">01 · Image</h2>
+        <p class="mono muted">data-ascii="image" · glyphs resolve into the picture on enter-view, re-scramble on hover. @ is the densest glyph.</p>
+      </div>
+      <button class="btn mono" type="button" id="replay-img">REPLAY ALL SIX</button>
+    </div>
+    <div class="strip">
+      <figure><div class="ph" data-ascii="image"><img src="assets/img/_lab/diablita.jpg" alt="A hot sauce bottle against a red flash backdrop" width="1000" height="1000"></div>
+        <figcaption class="mono"><span>DIABLITA</span><span class="muted">INK · 10</span></figcaption></figure>
+      <figure><div class="ph" data-ascii="image" data-ascii-color="red"><img src="assets/img/_lab/dos-leches.jpg" alt="An ice cream cone with a red scoop on a pink ground" width="1000" height="1000"></div>
+        <figcaption class="mono"><span>DOS LECHES</span><span class="muted">RED · 10</span></figcaption></figure>
+      <figure><div class="ph" data-ascii="image" data-ascii-density="8"><img src="assets/img/_lab/portrait.jpg" alt="A portrait lit by flash against teal" width="1000" height="1000"></div>
+        <figcaption class="mono"><span>PORTRAIT</span><span class="muted">INK · 8</span></figcaption></figure>
+      <figure><div class="ph" data-ascii="image"><img src="assets/img/_lab/night-run.jpg" alt="A runner at night between light streaks" width="1600" height="900"></div>
+        <figcaption class="mono"><span>NIGHT RUN</span><span class="muted">INK · 10 · COVER</span></figcaption></figure>
+      <figure><div class="ph" data-ascii="image" data-ascii-color="red" data-ascii-density="12"><img src="assets/img/_lab/luna-verde.jpg" alt="Stage lights over a crowd at a concert" width="1600" height="900"></div>
+        <figcaption class="mono"><span>LUNA VERDE</span><span class="muted">RED · 12</span></figcaption></figure>
+      <figure><div class="ph" data-ascii="image"><img src="assets/img/_lab/product.jpg" alt="A black sneaker with red stripes on paper" width="1600" height="900" loading="lazy"></div>
+        <figcaption class="mono"><span>PRODUCT</span><span class="muted">INK · LAZY</span></figcaption></figure>
+    </div>
+
+    <div class="row2">
+      <div>
+        <div class="ph wide" data-ascii="image" data-ascii-density="14" id="poster">
+          <video muted playsinline loop poster="assets/img/_lab/reel-poster.jpg" aria-label="Showreel poster"></video>
+        </div>
+        <p class="mono muted note">VIDEO · the poster is drawn in glyphs (density 14)</p>
+      </div>
+      <div class="mono">
+        <p>Options</p>
+        <p class="muted">data-ascii-color="ink|red"<br>data-ascii-density="&lt;cell px&gt;" (default 10)<br>data-ascii-trigger="manual"<br>--ra-ground on any ancestor</p>
+        <button class="btn mono" type="button" id="replay-poster">REPLAY POSTER</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="text" aria-labelledby="h-text">
+    <div class="sec-head">
+      <div>
+        <h2 id="h-text" data-ascii="text">02 · Text</h2>
+        <p class="mono muted">data-ascii="text" · scrambles in on enter-view and on hover. Screen readers read a clean copy.</p>
+      </div>
+      <button class="btn mono" type="button" id="replay-text">REPLAY</button>
+    </div>
+    <p class="motto">
+      <span data-ascii="text">Fast first cuts</span>
+      <span class="m2" data-ascii="text">→ Unlimited redos</span>
+      <span class="m3" data-ascii="text">Rob@ makes it move</span>
+    </p>
+    <p class="mono smallcaps" data-ascii="text">Content, video edits, marketing videos and campaigns for businesses. Hover any line to scramble it again.</p>
+  </section>
+
+  <section id="counter" aria-labelledby="h-counter">
+    <div class="sec-head">
+      <div>
+        <h2 id="h-counter" data-ascii="text">03 · Counter</h2>
+        <p class="mono muted">data-ascii="counter" data-from="1" data-to="27" data-pad="2" · a slot-machine roll on enter-view or RobaASCII.play(el).</p>
+      </div>
+      <button class="btn mono" type="button" id="replay-count">ROLL AGAIN</button>
+    </div>
+    <p class="counter-line">Revision <span data-ascii="counter" data-from="1" data-to="27" data-pad="2" id="rev">27</span></p>
+    <p class="mono muted">Revision 01 <span class="at">→</span> <span data-ascii="counter" data-from="1" data-to="27" data-pad="2">27</span> · redos included</p>
+  </section>
+
+  <section id="field" aria-labelledby="h-field">
+    <div class="sec-head">
+      <div>
+        <h2 id="h-field" data-ascii="text">04 · Field</h2>
+        <p class="mono muted">data-ascii="field" · an ambient glyph field. Move the pointer: it repels (default) or ripples. Pauses off screen.</p>
+      </div>
+    </div>
+    <div class="contact" data-ascii="field">
+      <h3 data-ascii="text">Let's make<br>the next one</h3>
+      <p class="mono">hello@roba.example · WhatsApp</p>
+    </div>
+    <div class="field-small mono" data-ascii="field" data-ascii-mode="ripple" data-ascii-color="red" data-ascii-density="12">
+      <span>RIPPLE · RED · 12</span>
+    </div>
+  </section>
+</main>
+
+<footer class="mono">
+  <span>ROB<span class="at">@</span> · ASCII MODULE LAB</span>
+  <span class="muted">assets/js/ascii.js · assets/css/ascii.css</span>
+</footer>
+
+<script>
+  // Lab wiring only. Pages use the data attributes; these buttons show the API.
+  document.addEventListener('DOMContentLoaded', function () {
+    var A = window.RobaASCII; if (!A) return;
+    var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    document.getElementById('rm').textContent = reduce ? 'REDUCED MOTION' : 'MOTION ON';
+    A.preloader(document.querySelector('[data-ascii-preloader]'), { onDone: function (r) { document.documentElement.dataset.preloader = r.skipped ? 'skipped' : 'done'; } });
+    document.getElementById('replay-pre').onclick = function () {
+      A.preloader(document.querySelector('[data-ascii-preloader]'), { force: true });
+    };
+    document.getElementById('replay-img').onclick = function () {
+      document.querySelectorAll('.strip [data-ascii="image"]').forEach(function (el) { A.play(el); });
+    };
+    document.getElementById('replay-poster').onclick = function () { A.play(document.getElementById('poster')); };
+    document.getElementById('replay-text').onclick = function () { document.querySelectorAll('#text [data-ascii="text"]').forEach(A.play); };
+    document.getElementById('replay-count').onclick = function () { document.querySelectorAll('#counter [data-ascii="counter"]').forEach(A.play); };
+  });
+</script>
+</body>
+</html>
