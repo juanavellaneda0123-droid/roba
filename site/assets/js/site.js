@@ -40,20 +40,59 @@
     bar.classList.toggle('on-dark', !!hero && y <= edge);
   }
 
-  /* ---------- custom cursor: a red dot that grows into PLAY or VIEW over media ---------- */
+  /* ---------- custom cursor: a pair of eyes that follows the pointer, looks where it moves, blinks ---------- */
   var cur = null;
   if (fine.matches && !reduce.matches) {
+    html.classList.add('has-cur');
     cur = d.createElement('div'); cur.className = 'cur'; cur.setAttribute('aria-hidden', 'true');
-    cur.innerHTML = '<span></span>'; d.body.appendChild(cur);
-    var cx = -100, cy = -100, tx = -100, ty = -100, raf = 0;
-    var move = function () { cx += (tx - cx) * .35; cy += (ty - cy) * .35; cur.style.transform = 'translate(' + cx + 'px,' + cy + 'px)'; raf = (Math.abs(tx - cx) + Math.abs(ty - cy) > .3) ? requestAnimationFrame(move) : 0; };
+    cur.innerHTML = '<svg class="cur__svg" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">' +
+      '<g class="cur__eyes">' +
+        '<ellipse cx="13.5" cy="24" rx="10" ry="14.5" fill="#fff" stroke="#141414" stroke-width="2.5"/>' +
+        '<ellipse cx="34.5" cy="24" rx="10" ry="14.5" fill="#fff" stroke="#141414" stroke-width="2.5"/>' +
+      '</g>' +
+      '<g class="pupils">' +
+        '<circle cx="13.5" cy="24" r="4.2" fill="#141414"/>' +
+        '<circle cx="34.5" cy="24" r="4.2" fill="#141414"/>' +
+      '</g>' +
+      '</svg>';
+    d.body.appendChild(cur);
+    var pupils = cur.querySelector('.pupils');
+    var cx = -100, cy = -100, tx = -100, ty = -100, lx = -100, ly = -100, raf = 0, blinkT = 0, lookT = 0, idleT = 0;
+    var move = function () {
+      cx += (tx - cx) * .35; cy += (ty - cy) * .35;
+      cur.style.transform = 'translate(' + cx + 'px,' + cy + 'px)';
+      raf = (Math.abs(tx - cx) + Math.abs(ty - cy) > .3) ? requestAnimationFrame(move) : 0;
+    };
+    var look = function (dx, dy) {
+      var x = clamp(dx * .28, -4, 4), y = clamp(dy * .28, -4, 4);
+      pupils.style.transform = 'translate(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px)';
+    };
+    var blink = function () {
+      cur.classList.remove('is-blink'); void cur.offsetWidth; cur.classList.add('is-blink');
+    };
+    var blinkLoop = function () {
+      clearTimeout(blinkT);
+      blinkT = setTimeout(function () {
+        blink();
+        if (Math.random() < .1) setTimeout(blink, 190);
+        blinkLoop();
+      }, 1000 + Math.random() * 3000);
+    };
+    blinkLoop();
+    d.addEventListener('animationend', function (e) { if (e.animationName === 'cur-blink') cur.classList.remove('is-blink'); });
     d.addEventListener('pointermove', function (e) {
-      tx = e.clientX; ty = e.clientY; cur.classList.add('is-on');
+      if (e.pointerType && e.pointerType !== 'mouse') return;
+      tx = e.clientX; ty = e.clientY;
+      if (lx > -50) look(tx - lx, ty - ly);
+      lx = tx; ly = ty;
+      cur.classList.add('is-on');
       if (!raf) raf = requestAnimationFrame(move);
+      clearTimeout(idleT);
+      idleT = setTimeout(function () { pupils.style.transform = 'translate(0px,0px)'; }, 130);
       var t = e.target.closest ? e.target.closest('[data-cursor]') : null;
       cur.classList.toggle('is-big', !!t);
-      if (t) cur.firstChild.textContent = t.getAttribute('data-cursor');
     }, { passive: true });
+    d.addEventListener('pointerdown', function (e) { if (e.button === 0 && (!e.pointerType || e.pointerType === 'mouse')) blink(); });
     d.addEventListener('pointerleave', function () { cur.classList.remove('is-on'); });
   }
 
