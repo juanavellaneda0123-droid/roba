@@ -2,7 +2,10 @@
    Consulta el dataset "production" del proyecto w6medegk, arma la misma forma que usaba
    content.js (slug, title, client, tag, year, code, service, revisions, lede, deliverables,
    alt, images) y avisa a site.js con el evento "roba:projects" para que vuelva a pintar
-   la portada y la página de trabajo. Si Sanity no responde, se queda la lista local. */
+   la portada y la página de trabajo. Si Sanity no responde, se queda la lista local.
+   También lee el singleton "siteMedia" (reel y fotos del hero) y cambia el video del hero,
+   el del overlay "Ver reel" y las fotos del hero por las de Sanity; si falla o está vacío,
+   se quedan assets/video/reel.mp4 y las fotos locales. */
 (function () {
   'use strict';
   var R = window.ROBA || (window.ROBA = {});
@@ -58,6 +61,97 @@
       images: images
     };
   }
+
+  /* ---------- siteMedia: reel (hero + overlay), título del reel y fotos del hero ---------- */
+  var MEDIA_QUERY = '*[_id == "siteMedia"][0]{reelTitle, "reelUrl": reelVideo.asset->url,' +
+    ' "reelMime": reelVideo.asset->mimeType, heroSlides[]{..., "url": asset->url}}';
+  var mediaUrl = 'https://' + S.projectId + '.api.sanity.io/v' + (S.apiVersion || '2024-10-01') +
+    '/data/query/' + encodeURIComponent(S.dataset) + '?query=' + encodeURIComponent(MEDIA_QUERY);
+
+  function isSanityCdn(u) { return typeof u === 'string' && /^https:\/\/cdn\.sanity\.io\//.test(u); }
+
+  function onReady(fn) {
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', fn, { once: true });
+    else fn();
+  }
+
+  function applyReel(src) {
+    // Video de fondo del hero: site.js lee data-src al iniciar (y lo quita si hay
+    // prefers-reduced-motion o REEL_READY es falso). Si ya lo cargó, se cambia en caliente;
+    // si lo quitó, no se vuelve a poner.
+    var hv = document.querySelector('.hero__video');
+    if (hv) {
+      hv.setAttribute('data-src', src);
+      var cur = hv.getAttribute('src');
+      if (cur && cur !== src) {
+        var hero = hv.closest && hv.closest('.hero');
+        var local = cur;
+        hv.addEventListener('error', function fallback() {
+          // Si el archivo de Sanity no carga, volver al reel local.
+          if (hv.getAttribute('src') === src) { hv.src = local; hv.load(); hv.play && hv.play().catch(function () {}); }
+        }, { once: true });
+        hv.src = src;
+        hv.load();
+        if (hero && hero.classList.contains('has-video') && hv.play) hv.play().catch(function () {});
+        else if (hero) hv.addEventListener('loadeddata', function () { hero.classList.add('has-video'); }, { once: true });
+      }
+    }
+    // Video del overlay "Ver reel" (preload="none": solo se descarga al abrirlo).
+    var boxes = document.querySelectorAll('.reelbox__media video');
+    for (var i = 0; i < boxes.length; i++) {
+      var bv = boxes[i];
+      if (bv.getAttribute('src') === src) continue;
+      var wasPlaying = !bv.paused;
+      bv.setAttribute('src', src);
+      bv.load();
+      if (wasPlaying && bv.play) bv.play().catch(function () {});
+    }
+  }
+
+  function applyTitle(title) {
+    var els = document.querySelectorAll('#reelbox-title');
+    for (var i = 0; i < els.length; i++) els[i].textContent = title;
+  }
+
+  function applySlides(list) {
+    // Se cambian las fotos existentes en orden (site.js ya guardó la lista de <img> del
+    // crossfade); si Sanity trae menos fotos, el resto se queda con las locales.
+    var imgs = document.querySelectorAll('.hero__slides img');
+    var n = Math.min(imgs.length, list.length);
+    for (var i = 0; i < n; i++) {
+      var sl = list[i], img = imgs[i];
+      img.removeAttribute('srcset');
+      img.src = cdn(sl.url, 'auto=format&fit=max&w=2560&q=80');
+      img.setAttribute('srcset',
+        cdn(sl.url, 'auto=format&fit=max&w=1280&q=80') + ' 1280w, ' +
+        cdn(sl.url, 'auto=format&fit=max&w=1920&q=80') + ' 1920w, ' +
+        cdn(sl.url, 'auto=format&fit=max&w=2560&q=80') + ' 2560w');
+      img.setAttribute('sizes', '100vw');
+      if (sl.alt) img.alt = sl.alt;
+    }
+  }
+
+  R.mediaReady = fetch(mediaUrl, { headers: { Accept: 'application/json' } })
+    .then(function (res) {
+      if (!res.ok) throw new Error('Sanity respondió ' + res.status);
+      return res.json();
+    })
+    .then(function (json) {
+      var m = (json && json.result) || null;
+      if (!m) return null;
+      onReady(function () {
+        if (isSanityCdn(m.reelUrl) && (!m.reelMime || /^video\//.test(m.reelMime))) applyReel(m.reelUrl);
+        if (m.reelTitle) applyTitle(m.reelTitle);
+        var sl = (m.heroSlides || []).filter(function (x) { return x && isSanityCdn(x.url); });
+        if (sl.length) applySlides(sl);
+      });
+      R.SITE_MEDIA = m;
+      return m;
+    })
+    .catch(function (err) {
+      if (window.console && console.warn) console.warn('[Rob@] siteMedia no disponible, usando reel local:', err && err.message);
+      return null;
+    });
 
   R.sanityReady = fetch(url, { headers: { Accept: 'application/json' } })
     .then(function (res) {
